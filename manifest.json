@@ -1,0 +1,22 @@
+{
+  "name": "Any Nails",
+  "short_name": "Any",
+  "description": "Uñas y belleza - Tu espacio de cuidado personal",
+  "start_url": "/anynails/",
+  "scope": "/anynails/",
+  "display": "standalone",
+  "background_color": "#ec4899",
+  "theme_color": "#ec4899",
+  "icons": [
+    {
+      "src": "/anynails/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/anynails/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
