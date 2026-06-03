@@ -1,6 +1,6 @@
 // sw.js - Service Worker para Any Nails
 
-const CACHE_NAME = 'anynails-v1';
+const CACHE_NAME = 'anynails-v49';
 const urlsToCache = [
   '/anynails/',
   '/anynails/index.html',
@@ -17,7 +17,16 @@ const urlsToCache = [
   '/anynails/icons/icon-152x152.png',
   '/anynails/icons/icon-192x192.png',
   '/anynails/icons/icon-384x384.png',
-  '/anynails/icons/icon-512x512.png'
+  '/anynails/icons/icon-512x512.png',
+  '/anynails/vendor/react.production.min.js',
+  '/anynails/vendor/react-dom.production.min.js',
+  '/anynails/vendor/babel.min.js',
+  '/anynails/vendor/bcrypt.min.js',
+  '/anynails/vendor/tailwind-browser.js',
+  '/anynails/vendor/lucide/lucide.css',
+  '/anynails/vendor/lucide/lucide.woff2',
+  '/anynails/utils/push-config.js',
+  '/anynails/utils/push-notifications.js'
 ];
 
 // ============================================
@@ -137,6 +146,51 @@ self.addEventListener('message', event => {
       });
     });
   }
+});
+
+// ============================================
+// WEB PUSH OPCIONAL
+// ============================================
+self.addEventListener('push', event => {
+  let payload = {};
+
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch (error) {
+    payload = {
+      title: 'RservasRoma',
+      body: event.data ? event.data.text() : 'Tienes una nueva notificación'
+    };
+  }
+
+  const title = payload.title || 'RservasRoma';
+  const options = {
+    body: payload.body || 'Tienes una nueva notificación',
+    icon: '/anynails/icons/icon-192x192.png',
+    badge: '/anynails/icons/icon-96x96.png',
+    tag: payload.tag || 'rservasroma',
+    data: {
+      url: payload.url || '/anynails/admin.html',
+      ...(payload.data || {})
+    }
+  };
+
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+
+  const targetUrl = event.notification?.data?.url || '/anynails/admin.html';
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clientList => {
+      for (const client of clientList) {
+        if (client.url.includes(targetUrl) && 'focus' in client) return client.focus();
+      }
+      if (clients.openWindow) return clients.openWindow(targetUrl);
+      return null;
+    })
+  );
 });
 
 console.log('✅ Service Worker configurado para Any Nails');
